@@ -2849,6 +2849,9 @@ export default function Dashboard(props) {
                     });
                     return;
                   }
+                  if (AD_CONFIG.rewardAd.directLinkUrl) {
+                    window.open(AD_CONFIG.rewardAd.directLinkUrl, "_blank", "noopener,noreferrer");
+                  }
                   setShowRewardAdModal(true);
                 }}
                 style={{

@@ -27,10 +27,6 @@ export default function RewardAdModal({
     setClaimedMsg("");
     setErrorMsg("");
 
-    if (AD_CONFIG.rewardAd.directLinkUrl) {
-      window.open(AD_CONFIG.rewardAd.directLinkUrl, "_blank", "noopener,noreferrer");
-    }
-
     const timer = setInterval(() => {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
@@ -116,6 +112,25 @@ export default function RewardAdModal({
         <div className="zm-reward-stage">
           <AdBanner placement="rewardModal" format="rectangle" />
         </div>
+
+        {AD_CONFIG.rewardAd.directLinkUrl && (
+          <div style={{ textAlign: "center", marginBottom: "10px" }}>
+            <a
+              href={AD_CONFIG.rewardAd.directLinkUrl}
+              target="_blank"
+              rel="noopener noreferrer sponsored"
+              style={{
+                display: "inline-block",
+                fontSize: "0.78rem",
+                fontWeight: "700",
+                color: "#93c5fd",
+                textDecoration: "underline",
+              }}
+            >
+              🔗 Open Sponsor Offer in New Tab
+            </a>
+          </div>
+        )}
 
         {errorMsg && <div className="zm-reward-error">{errorMsg}</div>}
         {claimedMsg && <div className="zm-reward-success">🪙 {claimedMsg}</div>}

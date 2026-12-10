@@ -5,7 +5,7 @@ import { AD_CONFIG } from "../lib/adConfig";
 /**
  * Reusable AdBanner component supporting:
  * 1. Google AdSense (for home/blog/SEO pages)
- * 2. Adsterra / Monetag banner scripts (for chat & display slots)
+ * 2. Adsterra / Monetag banner scripts via isolated srcDoc iframe (for reliable document.write in React)
  * 3. Sleek Sponsor / Affiliate fallback card (when ad networks are not yet configured)
  */
 export default function AdBanner({
@@ -15,7 +15,6 @@ export default function AdBanner({
   className = "",
   style = {},
 }) {
-  const adsterraRef = useRef(null);
   const adsensePushedRef = useRef(false);
 
   const adsenseSlot = AD_CONFIG.adsense.slots?.[placement];
@@ -43,29 +42,6 @@ export default function AdBanner({
       // AdSense script might still be loading or blocked by adblocker
     }
   }, [useAdSense, placement]);
-
-  useEffect(() => {
-    if (!useAdsterra || !adsterraRef.current || !adsterraSlot?.scriptSrc) return;
-    const container = adsterraRef.current;
-    container.innerHTML = "";
-
-    if (adsterraSlot.key) {
-      const configScript = document.createElement("script");
-      configScript.type = "text/javascript";
-      configScript.text = `atOptions = { 'key': '${adsterraSlot.key}', 'format': 'iframe', 'height': ${adsterraSlot.height || 250}, 'width': ${adsterraSlot.width || 300}, 'params': {} };`;
-      container.appendChild(configScript);
-    }
-
-    const invokeScript = document.createElement("script");
-    invokeScript.type = "text/javascript";
-    invokeScript.src = adsterraSlot.scriptSrc;
-    invokeScript.async = true;
-    container.appendChild(invokeScript);
-
-    return () => {
-      container.innerHTML = "";
-    };
-  }, [useAdsterra, adsterraSlot]);
 
   if (hide) return null;
 
@@ -102,13 +78,54 @@ export default function AdBanner({
   }
 
   if (useAdsterra) {
+    const adWidth = Number(adsterraSlot?.width || 300);
+    const adHeight = Number(adsterraSlot?.height || 250);
+    const srcDocHtml = `<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+    </style>
+  </head>
+  <body>
+    <script>
+      atOptions = {
+        'key': '${adsterraSlot.key}',
+        'format': 'iframe',
+        'height': ${adHeight},
+        'width': ${adWidth},
+        'params': {}
+      };
+    </script>
+    <script data-cfasync="false" src="${adsterraSlot.scriptSrc}"></script>
+  </body>
+</html>`;
+
     return (
       <div className={`zm-ad-wrap zm-ad-${format} ${className}`} style={style}>
         <span className="zm-ad-label">Sponsored</span>
-        <div ref={adsterraRef} className="zm-adsterra-box" />
+        <div className="zm-adsterra-box">
+          <iframe
+            title={`Sponsored Banner ${placement}`}
+            srcDoc={srcDocHtml}
+            width={adWidth}
+            height={adHeight}
+            frameBorder="0"
+            scrolling="no"
+            style={{
+              border: "none",
+              overflow: "hidden",
+              display: "block",
+              maxWidth: "100%",
+              borderRadius: "10px",
+              background: "rgba(15, 23, 42, 0.45)",
+            }}
+          />
+        </div>
         <style jsx>{`
           .zm-ad-wrap {
-            margin: 1rem auto;
+            margin: 0.9rem auto;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -123,7 +140,8 @@ export default function AdBanner({
             margin-bottom: 4px;
           }
           .zm-adsterra-box {
-            min-height: ${adsterraSlot?.height || 50}px;
+            min-height: ${adHeight}px;
+            max-width: 100%;
             display: flex;
             align-items: center;
             justify-content: center;

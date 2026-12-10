@@ -19,13 +19,50 @@ export const AD_CONFIG = {
 
   // 2. Adsterra / Monetag Display Banners (SAFE FOR: /chat searching screen, Next-break, & reward modal)
   adsterra: {
-    enabled: false, // Set to true after adding Adsterra/Monetag banner invoke scripts below
+    enabled: true,
     slots: {
-      // Example: { key: "your_32_char_key", width: 320, height: 50, scriptSrc: "https://..." }
-      chatSearching: null,
-      chatNextBreak: null,
-      rewardModal: null,
-      homeBanner: null,
+      chatSearching: {
+        key: "43860a30d827ace7a9ff90c4327f79bf",
+        width: 320,
+        height: 50,
+        scriptSrc: "https://bicea.org/22/43860a30d827ace7a9ff90c4327f79bf",
+      },
+      chatNextBreak: {
+        key: "4a04128dd92241f990ba2668bb292a4f",
+        width: 300,
+        height: 250,
+        scriptSrc: "https://bicea.org/22/4a04128dd92241f990ba2668bb292a4f",
+      },
+      rewardModal: {
+        key: "4a04128dd92241f990ba2668bb292a4f",
+        width: 300,
+        height: 250,
+        scriptSrc: "https://bicea.org/22/4a04128dd92241f990ba2668bb292a4f",
+      },
+      homeBanner: {
+        key: "4a04128dd92241f990ba2668bb292a4f",
+        width: 300,
+        height: 250,
+        scriptSrc: "https://bicea.org/22/4a04128dd92241f990ba2668bb292a4f",
+      },
+      blogInline: {
+        key: "4a04128dd92241f990ba2668bb292a4f",
+        width: 300,
+        height: 250,
+        scriptSrc: "https://bicea.org/22/4a04128dd92241f990ba2668bb292a4f",
+      },
+      blogBottom: {
+        key: "4a04128dd92241f990ba2668bb292a4f",
+        width: 300,
+        height: 250,
+        scriptSrc: "https://bicea.org/22/4a04128dd92241f990ba2668bb292a4f",
+      },
+      seoBanner: {
+        key: "4a04128dd92241f990ba2668bb292a4f",
+        width: 300,
+        height: 250,
+        scriptSrc: "https://bicea.org/22/4a04128dd92241f990ba2668bb292a4f",
+      },
     },
   },
 
@@ -42,7 +79,7 @@ export const AD_CONFIG = {
     dailyLimit: 10,
     coinsPerVideo: 10,
     durationSeconds: 15, // 15 seconds watch time per video reward
-    directLinkUrl: "",   // Optional: Monetag / Adsterra Direct Link URL to open in a new tab when user clicks Watch
+    directLinkUrl: "https://arwf.org/4/0a934f70143cf9b48744d38671710c79",
   },
 
   // 5. Fallback Sponsor / Affiliate Banners (shown when external ad networks are not yet configured)
