@@ -11,6 +11,9 @@ import MaintenanceModal from "../components/MaintenanceModal";
 import { isSiteAdmin } from "../lib/admin";
 import { recordUserActivity } from "../lib/authSession";
 import { validateDisplayName } from "../lib/nameFilter";
+import AdBanner from "../components/AdBanner";
+import InterstitialAdModal from "../components/InterstitialAdModal";
+import { AD_CONFIG } from "../lib/adConfig";
 // MediaPipe + Three.js 3D AR (free stack, no DeepAR)
 
 let socket;
@@ -343,6 +346,8 @@ export default function Home(props) {
   const [tempAge, setTempAge] = useState("all");
   const [showPricingModal, setShowPricingModal] = useState(false);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [showNextAdModal, setShowNextAdModal] = useState(false);
+  const nextClickCountRef = useRef(0);
   const [selectedPlan, setSelectedPlan] = useState(null);
   const [currency, setCurrency] = useState("INR");
   const [paymentStep, setPaymentStep] = useState("methods"); // 'methods', 'processing', 'success'
@@ -3324,6 +3329,28 @@ export default function Home(props) {
     setStatus("Searching for next partner...");
   };
 
+  const handleUserNextClick = () => {
+    if (quizState !== "idle") return;
+    nextClickCountRef.current += 1;
+
+    const shouldShowBreak =
+      AD_CONFIG.nextBreak.enabled &&
+      !isPlanActive(user) &&
+      nextClickCountRef.current % AD_CONFIG.nextBreak.everyNthNext === 0;
+
+    if (shouldShowBreak) {
+      closeConnection();
+      setFriendReqStatus(false);
+      setShowPartnerPreview(false);
+      socket?.emit("stop-matching");
+      setStatus("Quick sponsor break before next match...");
+      setShowNextAdModal(true);
+      return;
+    }
+
+    nextPartner();
+  };
+
   const stopMatching = () => {
     closeConnection();
     setFriendReqStatus(false);
@@ -4208,6 +4235,11 @@ registerProcessor('pitch-shifter-processor', PitchShifterProcessor);
         <p className="mascot-sub-helper">
           ⚡ Click <strong style={{ color: '#00f2fe' }}>'Next'</strong> anytime to skip to the next person
         </p>
+
+        {/* Searching Screen Ad / Sponsor Banner (hidden for VIP) */}
+        <div style={{ width: '100%', maxWidth: '420px', marginTop: '8px', pointerEvents: 'auto' }}>
+          <AdBanner placement="chatSearching" format="compact" hide={isPlanActive(user)} />
+        </div>
       </div>
     );
   };
@@ -4580,7 +4612,7 @@ registerProcessor('pitch-shifter-processor', PitchShifterProcessor);
                   </button>
                   <button 
                     className="action-pill-btn skip-pill-btn"
-                    onClick={nextPartner}
+                    onClick={handleUserNextClick}
                     title="Skip to next stranger"
                   >
                     <span className="pill-icon">⏭️</span>
@@ -5827,7 +5859,7 @@ registerProcessor('pitch-shifter-processor', PitchShifterProcessor);
               >
                 <span className="icon">⏪</span> <span className="text">Rewind</span>
               </button>
-              <button className="next-btn" onClick={nextPartner} disabled={quizState !== "idle"}>
+              <button className="next-btn" onClick={handleUserNextClick} disabled={quizState !== "idle"}>
                 <span className="icon">⏭️</span> <span className="text">Skip</span>
               </button>
               <button
@@ -6587,6 +6619,7 @@ registerProcessor('pitch-shifter-processor', PitchShifterProcessor);
               <div className="pricing-footer-features">
                 <div className="feature-item"><span>✓</span> Gender & Country Filters</div>
                 <div className="feature-item"><span>✓</span> Unlimited Interactions</div>
+                <div className="feature-item"><span>✓</span> 100% Ad-Free Experience</div>
                 <div className="feature-item"><span>✓</span> Priority Support</div>
 
               </div>
@@ -6615,6 +6648,20 @@ registerProcessor('pitch-shifter-processor', PitchShifterProcessor);
           </div>
         </div>
       )}
+      {/* INTER-MATCH NEXT AD BREAK MODAL (EVERY 5TH NEXT FOR NON-VIP) */}
+      <InterstitialAdModal
+        isOpen={showNextAdModal}
+        durationSeconds={AD_CONFIG.nextBreak.durationSeconds}
+        onComplete={() => {
+          setShowNextAdModal(false);
+          nextPartner();
+        }}
+        onGoVip={() => {
+          setShowNextAdModal(false);
+          setShowPricingModal(true);
+        }}
+      />
+
       {/* USER REPORT MODAL */}
       {showReportModal && (
         <div className="report-modal-overlay" onClick={closeReport}>

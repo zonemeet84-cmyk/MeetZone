@@ -13,6 +13,7 @@ import Script from 'next/script'
 import CyberNotification from '../components/CyberNotification'
 import MaintenanceBanner from '../components/MaintenanceBanner'
 import { checkSessionInactivity, recordUserActivity } from '../lib/authSession'
+import { AD_CONFIG } from '../lib/adConfig'
 
 function MyApp({ Component, pageProps: { session, ...pageProps } }) {
   const router = useRouter();
@@ -104,6 +105,10 @@ function MyApp({ Component, pageProps: { session, ...pageProps } }) {
   }, [router]);
 
   const [maintenance, setMaintenance] = useState({ active: false });
+  const allowAdSenseOnRoute =
+    AD_CONFIG.adsense.enabled &&
+    Boolean(AD_CONFIG.adsense.clientId) &&
+    !AD_CONFIG.adsense.blockedRoutes.includes(router.pathname);
 
   const fetchMaintenance = async () => {
     try {
@@ -151,6 +156,16 @@ function MyApp({ Component, pageProps: { session, ...pageProps } }) {
           `,
         }}
       />
+      {/* Google AdSense (Only on allowed content/home/blog pages — never on /chat) */}
+      {allowAdSenseOnRoute && (
+        <Script
+          id="adsense-init"
+          async
+          strategy="afterInteractive"
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${AD_CONFIG.adsense.clientId}`}
+          crossOrigin="anonymous"
+        />
+      )}
       <style jsx global>{`
         html, body {
           font-family: ${inter.style.fontFamily};

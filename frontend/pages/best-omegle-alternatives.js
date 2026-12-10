@@ -1,4 +1,5 @@
 import Head from "next/head";
+import AdBanner from "../components/AdBanner";
 import Link from "next/link";
 
 export default function BestOmegleAlternativesPage() {
@@ -266,6 +267,8 @@ export default function BestOmegleAlternativesPage() {
         <div className="divider" />
 
         {/* FAQS */}
+        <AdBanner placement="seoBanner" format="horizontal" />
+
         <section className="faq-section">
           <div className="section-header">
             <h2>Frequently Asked Questions</h2>

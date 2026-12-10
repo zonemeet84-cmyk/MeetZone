@@ -1,4 +1,5 @@
 import Head from "next/head";
+import AdBanner from "../components/AdBanner";
 import Link from "next/link";
 
 export default function CoomeetAlternative() {
@@ -309,6 +310,8 @@ export default function CoomeetAlternative() {
         <div className="divider" />
 
         {/* SECTION 7: FAQ SECTION */}
+        <AdBanner placement="seoBanner" format="horizontal" />
+
         <section className="faq-section">
           <div className="section-header">
             <h2>Frequently Asked Questions (FAQ)</h2>

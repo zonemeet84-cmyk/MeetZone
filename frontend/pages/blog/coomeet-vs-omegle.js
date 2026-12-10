@@ -1,4 +1,5 @@
 import Head from "next/head";
+import AdBanner from "../../components/AdBanner";
 import Link from "next/link";
 
 export default function CoomeetVsOmegleBlog() {
@@ -103,6 +104,8 @@ export default function CoomeetVsOmegleBlog() {
 
           <div className="divider" />
 
+          <AdBanner placement="blogInline" format="horizontal" />
+
           <h2>Comprehensive Platform Comparison Matrix</h2>
           <p>
             To establish a clear baseline of features, accessibility, pricing, safety algorithms, and user experiences, here is a detailed, side-by-side analysis of how CooMeet, Omegle, and ZoneMeet stack up:
@@ -205,6 +208,7 @@ export default function CoomeetVsOmegleBlog() {
               <strong>Integrated Social Networking:</strong> Add users you enjoy chatting with to your secure friends list, enabling you to text and call them directly inside the platform.
             </li>
           </ol>
+                  <AdBanner placement="blogBottom" format="horizontal" />
         </article>
 
         {/* FAQ SECTION */}

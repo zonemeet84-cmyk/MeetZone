@@ -1,4 +1,5 @@
 import Head from "next/head";
+import AdBanner from "../../components/AdBanner";
 import Link from "next/link";
 
 export default function OmegleVsChatrouletteBlog() {
@@ -161,6 +162,8 @@ export default function OmegleVsChatrouletteBlog() {
           </blockquote>
 
           <div className="divider" />
+
+          <AdBanner placement="blogInline" format="horizontal" />
 
           <h2>The History: How Omegle and Chatroulette Began</h2>
           
@@ -373,6 +376,7 @@ export default function OmegleVsChatrouletteBlog() {
           <p>
             If you want a safe, free, and fast video chat platform, try ZoneMeet. You can access the matching network by visiting the <Link href="/" className="blog-link">ZoneMeet Homepage</Link> or learn more by visiting our <Link href="/about" className="blog-link">About Us</Link> page.
           </p>
+                  <AdBanner placement="blogBottom" format="horizontal" />
         </article>
 
         {/* FAQ SECTION */}

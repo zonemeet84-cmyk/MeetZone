@@ -1,4 +1,5 @@
 import Head from "next/head";
+import AdBanner from "../components/AdBanner";
 import Link from "next/link";
 
 export default function ChatrouletteAlternative() {
@@ -318,6 +319,8 @@ export default function ChatrouletteAlternative() {
         <div className="divider" />
 
         {/* SECTION 7: FAQ SECTION */}
+        <AdBanner placement="seoBanner" format="horizontal" />
+
         <section className="faq-section">
           <div className="section-header">
             <h2>Frequently Asked Questions</h2>

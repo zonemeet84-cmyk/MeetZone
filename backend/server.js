@@ -437,6 +437,8 @@ function normalizeUsers(targetUsers) {
     if (u.referredBy === undefined) { u.referredBy = null; changed = true; }
     if (u.referralCount === undefined) { u.referralCount = 0; changed = true; }
     if (u.referralCoinsEarned === undefined) { u.referralCoinsEarned = 0; changed = true; }
+    if (u.adRewardDate === undefined) { u.adRewardDate = ""; changed = true; }
+    if (u.adRewardCount === undefined) { u.adRewardCount = 0; changed = true; }
 
     // Check expired secret identity
     if (u.hasSecretIdentity && u.secretIdentityExpiry && Date.now() > u.secretIdentityExpiry) {
@@ -2322,6 +2324,89 @@ app.post("/api/user/claim-7day-bonus", (req, res) => {
   saveUsers();
 
   res.json({ success: true, coins: user.coins, streak: 0, message: "100 Coins added!" });
+});
+
+// ==========================================
+// REWARDED AD COINS (Max 10 videos/day, 10 coins/video)
+// ==========================================
+const AD_REWARD_DAILY_LIMIT = 10;
+const AD_REWARD_COINS_PER_VIDEO = 10;
+const AD_REWARD_MIN_INTERVAL_MS = 12000;
+
+function getUserAdRewardState(user) {
+  const today = getUTCDate();
+  let changed = false;
+  if (user.adRewardDate !== today) {
+    user.adRewardDate = today;
+    user.adRewardCount = 0;
+    changed = true;
+  }
+  const watchedToday = Number(user.adRewardCount || 0);
+  const remainingToday = Math.max(0, AD_REWARD_DAILY_LIMIT - watchedToday);
+  return {
+    changed,
+    state: {
+      dailyLimit: AD_REWARD_DAILY_LIMIT,
+      coinsPerVideo: AD_REWARD_COINS_PER_VIDEO,
+      watchedToday,
+      remainingToday,
+      maxDailyCoins: AD_REWARD_DAILY_LIMIT * AD_REWARD_COINS_PER_VIDEO,
+      nextResetMs: getNextUTCResetMs(),
+    },
+  };
+}
+
+app.get("/api/user/ad-reward-status", authenticateToken, (req, res) => {
+  const { changed, state } = getUserAdRewardState(req.user);
+  if (changed) saveUsers();
+  res.json({
+    success: true,
+    coins: req.user.coins || 0,
+    ...state,
+  });
+});
+
+app.post("/api/user/claim-ad-reward", authenticateToken, (req, res) => {
+  const user = req.user;
+  const { state } = getUserAdRewardState(user);
+
+  if (state.watchedToday >= AD_REWARD_DAILY_LIMIT) {
+    return res.status(400).json({
+      success: false,
+      message: `Daily limit reached (${AD_REWARD_DAILY_LIMIT}/${AD_REWARD_DAILY_LIMIT}). Come back after 00:00 UTC!`,
+      coins: user.coins || 0,
+      ...state,
+    });
+  }
+
+  const now = Date.now();
+  if (user.lastAdRewardAt && now - Number(user.lastAdRewardAt) < AD_REWARD_MIN_INTERVAL_MS) {
+    const waitSeconds = Math.ceil((AD_REWARD_MIN_INTERVAL_MS - (now - Number(user.lastAdRewardAt))) / 1000);
+    return res.status(429).json({
+      success: false,
+      message: `Please finish watching the ad (${waitSeconds}s remaining).`,
+      waitSeconds,
+      coins: user.coins || 0,
+      ...state,
+    });
+  }
+
+  user.adRewardCount = state.watchedToday + 1;
+  user.lastAdRewardAt = now;
+  user.coins = (user.coins || 0) + AD_REWARD_COINS_PER_VIDEO;
+
+  logCoinEarn(user, AD_REWARD_COINS_PER_VIDEO, `Rewarded Ad (${user.adRewardCount}/${AD_REWARD_DAILY_LIMIT})`);
+  saveCoinActivity();
+  saveUsers();
+
+  const updated = getUserAdRewardState(user).state;
+  res.json({
+    success: true,
+    coinsAdded: AD_REWARD_COINS_PER_VIDEO,
+    coins: user.coins,
+    message: `+${AD_REWARD_COINS_PER_VIDEO} Coins added! (${updated.watchedToday}/${AD_REWARD_DAILY_LIMIT} today)`,
+    ...updated,
+  });
 });
 
 // SEND GIFT / STICKER ENDPOINT

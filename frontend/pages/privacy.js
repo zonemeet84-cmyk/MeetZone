@@ -63,6 +63,16 @@ export default function Privacy() {
             🔞 MINORS RESTRICTION (UNDER 18 YEARS): ZoneMeet is strictly intended for individuals who are 18 years of age or older. We do not knowingly collect, solicit, or process personal data from anyone under the age of 18. If we become aware that we have inadvertently collected personal data from a child under 18, we will take immediate steps to permanently delete that information from our servers and ban the associated account/IP.
           </p>
         </div>
+
+        <h2>8. Third-Party Advertising &amp; Cookies</h2>
+        <p>
+          ZoneMeet may display advertisements and sponsored promotions from third-party advertising networks (such as Google AdSense, Adsterra, or partner affiliates) on eligible public pages and free-tier screens. These third-party vendors may use cookies, web beacons, or similar technologies to serve ads based on your prior visits to this website or other websites.
+        </p>
+        <ul>
+          <li>Google and its partners use advertising cookies to serve ads based on your visits to ZoneMeet and other sites on the Internet.</li>
+          <li>You may opt out of personalized advertising by visiting <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer" style={{ color: '#818cf8' }}>Google Ads Settings</a> or <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer" style={{ color: '#818cf8' }}>aboutads.info</a>.</li>
+          <li>Active VIP/Premium subscribers receive an ad-free experience across ZoneMeet.</li>
+        </ul>
       </div>
 
       <style jsx>{`

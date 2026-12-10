@@ -1,4 +1,5 @@
 import Head from "next/head";
+import AdBanner from "../../components/AdBanner";
 import Link from "next/link";
 
 export default function BestFreeVideoChatSitesBlog() {
@@ -95,6 +96,8 @@ export default function BestFreeVideoChatSitesBlog() {
 
           <div className="divider" />
 
+          <AdBanner placement="blogInline" format="horizontal" />
+
           <h2>3. CooMeet — Best for Targeted Gender Matches</h2>
           <p>
             If you have specific preferences regarding who you match with, CooMeet offers a premium system designed to 
@@ -155,6 +158,7 @@ export default function BestFreeVideoChatSitesBlog() {
             like ZoneMeet, setting up regional filters, and keeping safety practices in mind, you will enjoy rewarding 
             and spontaneous global conversations. Hit the start button below to launch your session today!
           </p>
+                  <AdBanner placement="blogBottom" format="horizontal" />
         </article>
 
         {/* BOTTOM CALL TO ACTION */}

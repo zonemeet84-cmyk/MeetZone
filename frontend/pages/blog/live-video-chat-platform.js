@@ -1,4 +1,5 @@
 import Head from "next/head";
+import AdBanner from "../../components/AdBanner";
 import Link from "next/link";
 
 export default function LiveVideoChatPlatformBlog() {
@@ -45,6 +46,8 @@ export default function LiveVideoChatPlatformBlog() {
           </p>
 
           <div className="divider" />
+
+          <AdBanner placement="blogInline" format="horizontal" />
 
           <h2>The Rise of Live Video Chat: Why It Matters</h2>
           <p>
@@ -212,6 +215,7 @@ export default function LiveVideoChatPlatformBlog() {
             ZoneMeet is already pioneering many of these innovations, positioning itself as the definitive <strong>live video chat platform</strong> for the next generation of online connection.
           </p>
 
+                  <AdBanner placement="blogBottom" format="horizontal" />
         </article>
 
         {/* BOTTOM CALL TO ACTION */}

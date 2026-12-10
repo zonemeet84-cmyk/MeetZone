@@ -1,0 +1,4 @@
+# ZoneMeet ads.txt
+# Replace pub-0000000000000000 with your approved Google AdSense / Ad Network publisher ID.
+# Example:
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0

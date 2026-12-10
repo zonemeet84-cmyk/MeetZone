@@ -1,4 +1,5 @@
 import Head from "next/head";
+import AdBanner from "../../components/AdBanner";
 import Link from "next/link";
 
 export default function IsRandomVideoChatSafeBlog() {
@@ -141,6 +142,8 @@ export default function IsRandomVideoChatSafeBlog() {
 
           <div className="divider" />
 
+          <AdBanner placement="blogInline" format="horizontal" />
+
           <h2>How ZoneMeet Addresses Safety with Advanced Moderation</h2>
           <p>
             To address these risks, ZoneMeet implements a multi-layered security system that works quietly in the background:
@@ -190,6 +193,7 @@ export default function IsRandomVideoChatSafeBlog() {
           <p>
             No matter which portal you choose, you can always return to the main <Link href="/random-video-chat" className="blog-link">random video chat</Link> index to match instantly with verified webcams worldwide.
           </p>
+                  <AdBanner placement="blogBottom" format="horizontal" />
         </article>
 
         {/* BOTTOM CALL TO ACTION */}

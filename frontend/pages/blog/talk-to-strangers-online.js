@@ -1,4 +1,5 @@
 import Head from "next/head";
+import AdBanner from "../../components/AdBanner";
 import Link from "next/link";
 
 export default function TalkToStrangersOnlineBlog() {
@@ -60,6 +61,8 @@ export default function TalkToStrangersOnlineBlog() {
 
           <div className="divider" />
 
+          <AdBanner placement="blogInline" format="horizontal" />
+
           <h2>Safety First: The Golden Rules of Online Video Calling</h2>
           <p>
             Security is paramount. Our team recommends keeping these essential best-practices active in every session:
@@ -113,6 +116,7 @@ export default function TalkToStrangersOnlineBlog() {
             <li><strong>Keep it Respectful:</strong> Always respect the other person's boundaries. A friendly goodbye is always better than an awkward skip.</li>
           </ol>
 
+                  <AdBanner placement="blogBottom" format="horizontal" />
         </article>
 
         {/* BOTTOM CALL TO ACTION */}

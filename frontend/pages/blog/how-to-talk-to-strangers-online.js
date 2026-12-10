@@ -1,4 +1,5 @@
 import Head from "next/head";
+import AdBanner from "../../components/AdBanner";
 import Link from "next/link";
 
 export default function HowToTalkToStrangersOnlineBlog() {
@@ -77,6 +78,8 @@ export default function HowToTalkToStrangersOnlineBlog() {
 
           <div className="divider" />
 
+          <AdBanner placement="blogInline" format="horizontal" />
+
           <h2>3. Keep the Conversation Safe and Secure</h2>
           <p>
             Having fun starts with feeling secure. When learning how to talk to strangers online, privacy should always be your number one priority. 
@@ -125,6 +128,7 @@ export default function HowToTalkToStrangersOnlineBlog() {
             <Link href="/blog/best-omegle-alternatives" className="blog-link">best Omegle alternatives</Link> or dive directly into the action.
           </p>
 
+                  <AdBanner placement="blogBottom" format="horizontal" />
         </article>
 
         {/* BOTTOM CALL TO ACTION */}

@@ -20,6 +20,9 @@ import { isSiteAdmin } from "../lib/admin";
 import { recordUserActivity, checkSessionInactivity } from "../lib/authSession";
 import { validateDisplayName } from "../lib/nameFilter";
 import io from "socket.io-client";
+import AdBanner from "../components/AdBanner";
+import RewardAdModal from "../components/RewardAdModal";
+import { AD_CONFIG, API_BASE } from "../lib/adConfig";
 
 let socket;
 
@@ -456,6 +459,15 @@ export default function Dashboard(props) {
     onConfirm: null
   });
 
+  // Daily Rewarded Ad Coins State (10 videos/day, 10 coins/video)
+  const [showRewardAdModal, setShowRewardAdModal] = useState(false);
+  const [adRewardStatus, setAdRewardStatus] = useState({
+    watchedToday: 0,
+    remainingToday: AD_CONFIG.rewardAd.dailyLimit,
+    dailyLimit: AD_CONFIG.rewardAd.dailyLimit,
+    coinsPerVideo: AD_CONFIG.rewardAd.coinsPerVideo,
+  });
+
   const showModal = (config) => {
     setPremiumModal({
       isOpen: true,
@@ -799,6 +811,28 @@ export default function Dashboard(props) {
         .catch(err => console.error("Daily Check Error", err));
     }
   }, [user, dailyStatus]);
+
+  // Fetch daily rewarded ad status for registered users
+  useEffect(() => {
+    const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
+    const isGuest = typeof window !== "undefined" && (localStorage.getItem("isGuest") === "true" || user?.isGuest || (token && token.startsWith("guest_")));
+    if (!user || isGuest || !token || token === "undefined") return;
+
+    axios.get(`${API_BASE}/api/user/ad-reward-status`, {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+      .then((res) => {
+        if (res.data?.success) {
+          setAdRewardStatus({
+            watchedToday: res.data.watchedToday ?? 0,
+            remainingToday: res.data.remainingToday ?? AD_CONFIG.rewardAd.dailyLimit,
+            dailyLimit: res.data.dailyLimit ?? AD_CONFIG.rewardAd.dailyLimit,
+            coinsPerVideo: res.data.coinsPerVideo ?? AD_CONFIG.rewardAd.coinsPerVideo,
+          });
+        }
+      })
+      .catch(() => {});
+  }, [user?.id]);
 
   // Redirect if NOT logged in (Protected Page Logic)
   useEffect(() => {
@@ -2609,6 +2643,7 @@ export default function Dashboard(props) {
             </div>
             <ul className="premium-features">
               <li><span>✓</span> Gender & Country Filters</li>
+              <li><span>🚫</span> 100% Ad-Free Experience</li>
               <li><span>⏪</span> Instant Rewind (Direct reconnect with previous match)</li>
               <li><span>★</span> 50 ZoneMeet Coins (Free)</li>
             </ul>
@@ -2739,10 +2774,18 @@ export default function Dashboard(props) {
               <strong>🌐 Auto-Translate & CC</strong>
               <p>Live translated subtitles & instant text translation</p>
             </div>
+            <div className="elite-feature-item">
+              <strong>🚫 100% Ad-Free Experience</strong>
+              <p>Zero banners & zero inter-match breaks</p>
+            </div>
           </div>
         </div>
       </div>
 
+      {/* HOME BANNER AD / SPONSOR SLOT (HIDDEN FOR VIP) */}
+      <div style={{ maxWidth: '1100px', margin: '40px auto 0', padding: '0 20px' }}>
+        <AdBanner placement="homeBanner" format="horizontal" hide={isPlanActive(user)} />
+      </div>
 
       {/* COINS SECTION */}
       <div className="pricing-section" id="coins-section" style={{ marginTop: '100px' }}>
@@ -2750,6 +2793,86 @@ export default function Dashboard(props) {
           <h2 className="section-title">ZoneMeet <span>Coins</span> Store</h2>
           <p className="section-subtitle">Get coins to boost your profile or reconnect with community peers.</p>
         </div>
+
+        {/* WATCH AD & EARN FREE COINS CARD (MAX 10 VIDEOS/DAY = 100 COINS/DAY) */}
+        {AD_CONFIG.rewardAd.enabled && (
+          <div style={{ maxWidth: '900px', margin: '0 auto 36px', padding: '0 20px' }}>
+            <div style={{
+              background: 'linear-gradient(135deg, rgba(251, 191, 36, 0.12), rgba(245, 158, 11, 0.06))',
+              border: '1px solid rgba(251, 191, 36, 0.35)',
+              borderRadius: '24px',
+              padding: '22px 26px',
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '18px',
+              boxShadow: '0 12px 30px rgba(0, 0, 0, 0.28)'
+            }}>
+              <div style={{ flex: '1 1 280px' }}>
+                <div style={{
+                  display: 'inline-block',
+                  fontSize: '0.7rem',
+                  fontWeight: '800',
+                  letterSpacing: '0.08em',
+                  textTransform: 'uppercase',
+                  color: '#fbbf24',
+                  background: 'rgba(251, 191, 36, 0.16)',
+                  border: '1px solid rgba(251, 191, 36, 0.35)',
+                  padding: '3px 10px',
+                  borderRadius: '999px',
+                  marginBottom: '8px'
+                }}>
+                  🎬 FREE DAILY COINS • +{adRewardStatus.coinsPerVideo} COINS / AD
+                </div>
+                <h3 style={{ margin: '0 0 6px', fontSize: '1.25rem', fontWeight: '800', color: '#f8fafc' }}>
+                  Watch Short Sponsor Ad &amp; Earn Free Coins
+                </h3>
+                <p style={{ margin: 0, fontSize: '0.88rem', color: '#cbd5e1' }}>
+                  Today: <strong style={{ color: '#fbbf24' }}>{adRewardStatus.watchedToday} / {adRewardStatus.dailyLimit} Videos Watched</strong>
+                  {' '}• Remaining today: <strong style={{ color: '#34d399' }}>{adRewardStatus.remainingToday * adRewardStatus.coinsPerVideo} Coins</strong>
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={adRewardStatus.remainingToday <= 0}
+                onClick={() => {
+                  const isGuest = localStorage.getItem("isGuest") === "true" || user?.isGuest;
+                  if (!user || isGuest) {
+                    showModal({
+                      title: "Login Required",
+                      message: "Please sign in with a registered account to watch reward ads and save your daily free coins!",
+                      type: "warning",
+                      confirmText: "Go to Login",
+                      cancelText: "Later",
+                      onConfirm: () => router.push("/login")
+                    });
+                    return;
+                  }
+                  setShowRewardAdModal(true);
+                }}
+                style={{
+                  padding: '13px 22px',
+                  borderRadius: '14px',
+                  border: 'none',
+                  background: adRewardStatus.remainingToday > 0
+                    ? 'linear-gradient(135deg, #fbbf24, #f59e0b)'
+                    : 'rgba(148, 163, 184, 0.2)',
+                  color: adRewardStatus.remainingToday > 0 ? '#030712' : '#94a3b8',
+                  fontWeight: '900',
+                  fontSize: '0.92rem',
+                  cursor: adRewardStatus.remainingToday > 0 ? 'pointer' : 'not-allowed',
+                  whiteSpace: 'nowrap',
+                  boxShadow: adRewardStatus.remainingToday > 0 ? '0 8px 20px rgba(245, 158, 11, 0.3)' : 'none'
+                }}
+              >
+                {adRewardStatus.remainingToday > 0
+                  ? `▶ Watch Ad (+${adRewardStatus.coinsPerVideo} Coins)`
+                  : '✅ Daily Limit Reached (10/10)'}
+              </button>
+            </div>
+          </div>
+        )}
 
 
 
@@ -2983,6 +3106,25 @@ export default function Dashboard(props) {
         </div>
 
       </div>
+
+      {/* REWARDED AD COINS MODAL */}
+      <RewardAdModal
+        isOpen={showRewardAdModal}
+        onClose={() => setShowRewardAdModal(false)}
+        onRewardClaimed={(data) => {
+          setAdRewardStatus({
+            watchedToday: data.watchedToday ?? adRewardStatus.watchedToday + 1,
+            remainingToday: data.remainingToday ?? Math.max(0, adRewardStatus.remainingToday - 1),
+            dailyLimit: data.dailyLimit ?? AD_CONFIG.rewardAd.dailyLimit,
+            coinsPerVideo: data.coinsPerVideo ?? AD_CONFIG.rewardAd.coinsPerVideo,
+          });
+          if (user && typeof data.coins === "number") {
+            const updatedUser = { ...user, coins: data.coins };
+            setUser(updatedUser);
+            localStorage.setItem("user", JSON.stringify(updatedUser));
+          }
+        }}
+      />
 
       {/* FEATURE CONFIRMATION MODAL (PROFILE BOOST & SECRET IDENTITY) */}
       {featureConfirmModal && (
