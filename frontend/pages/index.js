@@ -2432,6 +2432,11 @@ export default function Dashboard(props) {
         </div>
       </main>
 
+      {/* OPEN NON-INTRUSIVE HOME BANNER (VISIBLE WITHOUT DEEP SCROLL, HIDDEN FOR VIP) */}
+      <div style={{ maxWidth: '960px', margin: '12px auto 0', padding: '0 16px' }}>
+        <AdBanner placement="homeTopBanner" format="compact" hide={isPlanActive(user)} />
+      </div>
+
       {/* SEO CONTENT SECTION */}
       <section className="seo-content-section">
         <p className="seo-paragraph">
@@ -5223,7 +5228,10 @@ export default function Dashboard(props) {
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '15px', marginTop: '1rem' }}>
           <a href="/about" style={{ color: '#a5b4fc', textDecoration: 'none', fontWeight: '700' }}>About Us</a>
+          <a href="/blog" style={{ color: '#c084fc', textDecoration: 'none', fontWeight: '800' }}>Blog &amp; Guides</a>
           <a href="/omegle-alternative" style={{ color: '#a5b4fc', textDecoration: 'none', fontWeight: '700' }}>Omegle Alternative</a>
+          <a href="/omegle-alternative-india" style={{ color: '#a5b4fc', textDecoration: 'none', fontWeight: '700' }}>Omegle Alternative India</a>
+          <a href="/free-random-video-chat" style={{ color: '#a5b4fc', textDecoration: 'none', fontWeight: '700' }}>Free Random Video Chat</a>
           <a href="/faq" style={{ color: '#a5b4fc', textDecoration: 'none', fontWeight: '700' }}>FAQs</a>
           <a href="/terms" style={{ color: '#6366f1', textDecoration: 'none' }}>Terms &amp; Conditions</a>
           <a href="/privacy" style={{ color: '#6366f1', textDecoration: 'none' }}>Privacy Policy</a>

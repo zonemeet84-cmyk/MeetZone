@@ -45,6 +45,12 @@ export const AD_CONFIG = {
         height: 250,
         scriptSrc: "https://bicea.org/22/4a04128dd92241f990ba2668bb292a4f",
       },
+      homeTopBanner: {
+        key: "43860a30d827ace7a9ff90c4327f79bf",
+        width: 320,
+        height: 50,
+        scriptSrc: "https://bicea.org/22/43860a30d827ace7a9ff90c4327f79bf",
+      },
       blogInline: {
         key: "4a04128dd92241f990ba2668bb292a4f",
         width: 300,
