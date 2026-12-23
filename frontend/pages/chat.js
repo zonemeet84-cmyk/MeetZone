@@ -8523,7 +8523,9 @@ registerProcessor('pitch-shifter-processor', PitchShifterProcessor);
           align-items: center;
           justify-content: center;
           z-index: 5;
-          overflow: hidden;
+          overflow-y: auto;
+          overflow-x: hidden;
+          padding: 8px;
         }
 
         .searching-ripple {
@@ -12319,22 +12321,30 @@ registerProcessor('pitch-shifter-processor', PitchShifterProcessor);
             border-radius: 12px !important;
           }
 
+          .mascot-video-overlay {
+            align-items: flex-start !important;
+            padding: 8px 6px !important;
+            overflow-y: auto !important;
+          }
           .mascot-matchmaking-box {
-            padding: 12px 10px !important;
+            padding: 8px 8px !important;
             max-width: 100% !important;
           }
+          .mascot-matchmaking-box.video-view {
+            padding: 4px 6px !important;
+          }
           .mascot-stage {
-            width: 72px !important;
-            height: 72px !important;
-            margin-bottom: 4px !important;
+            width: 58px !important;
+            height: 58px !important;
+            margin-bottom: 3px !important;
           }
           .mascot-stage svg {
-            width: 68px !important;
-            height: 68px !important;
+            width: 54px !important;
+            height: 54px !important;
           }
-          .pulse-1 { width: 48px !important; height: 48px !important; }
-          .pulse-2 { width: 68px !important; height: 68px !important; }
-          .pulse-3 { width: 88px !important; height: 88px !important; }
+          .pulse-1 { width: 40px !important; height: 40px !important; }
+          .pulse-2 { width: 54px !important; height: 54px !important; }
+          .pulse-3 { width: 70px !important; height: 70px !important; }
           .mascot-status-header {
             margin-bottom: 3px !important;
             gap: 2px !important;

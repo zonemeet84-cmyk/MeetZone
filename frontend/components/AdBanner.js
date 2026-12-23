@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { AD_CONFIG } from "../lib/adConfig";
 
@@ -16,6 +16,8 @@ export default function AdBanner({
   style = {},
 }) {
   const adsensePushedRef = useRef(false);
+  const instanceId = useId();
+  const [adsterraFailed, setAdsterraFailed] = useState(false);
 
   const adsenseSlot = AD_CONFIG.adsense.slots?.[placement];
   const useAdSense = Boolean(
@@ -32,6 +34,24 @@ export default function AdBanner({
       AD_CONFIG.adsterra.enabled &&
       adsterraSlot?.scriptSrc
   );
+
+  useEffect(() => {
+    setAdsterraFailed(false);
+  }, [placement, useAdsterra]);
+
+  useEffect(() => {
+    if (!useAdsterra || adsterraFailed) return;
+    const handleAdStatus = (event) => {
+      if (
+        event?.data?.type === "zm-ad-fallback" &&
+        event?.data?.slotId === instanceId
+      ) {
+        setAdsterraFailed(true);
+      }
+    };
+    window.addEventListener("message", handleAdStatus);
+    return () => window.removeEventListener("message", handleAdStatus);
+  }, [useAdsterra, adsterraFailed, instanceId]);
 
   useEffect(() => {
     if (!useAdSense || adsensePushedRef.current) return;
@@ -77,9 +97,11 @@ export default function AdBanner({
     );
   }
 
-  if (useAdsterra) {
+  if (useAdsterra && !adsterraFailed) {
     const adWidth = Number(adsterraSlot?.width || 300);
     const adHeight = Number(adsterraSlot?.height || 250);
+    const isCompactSlot = format === "compact";
+    const serializedSlotId = JSON.stringify(instanceId);
     const srcDocHtml = `<!DOCTYPE html>
 <html>
   <head>
@@ -90,6 +112,14 @@ export default function AdBanner({
   </head>
   <body>
     <script>
+      var __zmReported = false;
+      function __zmFallback() {
+        if (__zmReported) return;
+        __zmReported = true;
+        try {
+          window.parent.postMessage({ type: 'zm-ad-fallback', slotId: ${serializedSlotId} }, '*');
+        } catch (_) {}
+      }
       atOptions = {
         'key': '${adsterraSlot.key}',
         'format': 'iframe',
@@ -98,7 +128,25 @@ export default function AdBanner({
         'params': {}
       };
     </script>
-    <script data-cfasync="false" src="${adsterraSlot.scriptSrc}"></script>
+    <script data-cfasync="false" src="${adsterraSlot.scriptSrc}" onerror="__zmFallback()"></script>
+    <script>
+      setTimeout(function() {
+        try {
+          var nodes = document.body ? document.body.querySelectorAll('iframe, img, ins, a, svg, canvas, video, object, embed') : [];
+          var hasVisibleAd = false;
+          for (var i = 0; i < nodes.length; i++) {
+            var rect = nodes[i].getBoundingClientRect();
+            if (rect.width >= 50 && rect.height >= 25) {
+              hasVisibleAd = true;
+              break;
+            }
+          }
+          if (!hasVisibleAd) {
+            __zmFallback();
+          }
+        } catch (_) {}
+      }, 4500);
+    </script>
   </body>
 </html>`;
 
@@ -125,7 +173,7 @@ export default function AdBanner({
         </div>
         <style jsx>{`
           .zm-ad-wrap {
-            margin: 0.9rem auto;
+            margin: ${isCompactSlot ? "0.35rem auto" : "0.9rem auto"};
             display: flex;
             flex-direction: column;
             align-items: center;

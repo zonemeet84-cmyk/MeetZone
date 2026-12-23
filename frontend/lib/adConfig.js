@@ -91,6 +91,15 @@ export const AD_CONFIG = {
   // 5. Fallback Sponsor / Affiliate Banners (shown when external ad networks are not yet configured)
   // Tip: Replace href/imageUrl with high-paying Affiliate banners (Hostinger, NordVPN, Amazon, etc.) for low-traffic earning!
   fallbackBanners: {
+    homeTopBanner: {
+      badge: "SPONSORED • AD-FREE UPGRADE",
+      title: "Skip Wait Times & Unlock Gender + Country Filters",
+      subtitle: "Go 100% ad-free with ZoneMeet VIP.",
+      ctaText: "Go VIP →",
+      href: "/#pricing-section",
+      imageUrl: "",
+      isExternal: false,
+    },
     homeBanner: {
       badge: "SPONSORED • AD-FREE UPGRADE",
       title: "Go 100% Ad-Free + Unlock Gender & Country Filters",
