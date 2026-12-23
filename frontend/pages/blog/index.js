@@ -122,6 +122,7 @@ export default function BlogIndex() {
 
         <footer className="hub-footer">
           <Link href="/">Home</Link>
+          <Link href="/promote">Promote / Partner</Link>
           <Link href="/omegle-alternative">Omegle Alternative</Link>
           <Link href="/omegle-alternative-india">Omegle Alternative India</Link>
           <Link href="/free-random-video-chat">Free Random Video Chat</Link>

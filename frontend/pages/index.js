@@ -5229,6 +5229,7 @@ export default function Dashboard(props) {
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '15px', marginTop: '1rem' }}>
           <a href="/about" style={{ color: '#a5b4fc', textDecoration: 'none', fontWeight: '700' }}>About Us</a>
           <a href="/blog" style={{ color: '#c084fc', textDecoration: 'none', fontWeight: '800' }}>Blog &amp; Guides</a>
+          <a href="/promote" style={{ color: '#34d399', textDecoration: 'none', fontWeight: '800' }}>Promote / Partner</a>
           <a href="/omegle-alternative" style={{ color: '#a5b4fc', textDecoration: 'none', fontWeight: '700' }}>Omegle Alternative</a>
           <a href="/omegle-alternative-india" style={{ color: '#a5b4fc', textDecoration: 'none', fontWeight: '700' }}>Omegle Alternative India</a>
           <a href="/free-random-video-chat" style={{ color: '#a5b4fc', textDecoration: 'none', fontWeight: '700' }}>Free Random Video Chat</a>
