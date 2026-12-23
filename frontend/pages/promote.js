@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Head from "next/head";
 import Link from "next/link";
+import axios from "axios";
 
 const SITE_URL = "https://zonemeet.chat";
 
@@ -62,6 +63,16 @@ const DIRECTORIES = [
 
 export default function PromotePage() {
   const [copiedId, setCopiedId] = useState("");
+  const [swapOpen, setSwapOpen] = useState(false);
+  const [swapForm, setSwapForm] = useState({
+    name: "",
+    email: "",
+    website: "",
+    placement: "Blog / Sidebar Banner",
+    message: "",
+  });
+  const [swapStatus, setSwapStatus] = useState(""); // "" | "sending" | "success" | "error"
+  const [swapError, setSwapError] = useState("");
 
   const handleCopy = async (id, value) => {
     try {
@@ -70,6 +81,44 @@ export default function PromotePage() {
       setTimeout(() => setCopiedId((prev) => (prev === id ? "" : prev)), 2000);
     } catch (_) {}
   };
+
+  const handleSwapSubmit = async (e) => {
+    e.preventDefault();
+    setSwapStatus("sending");
+    setSwapError("");
+    try {
+      const res = await axios.post("https://api.zonemeet.chat/api/contact", {
+        name: swapForm.name.trim(),
+        email: swapForm.email.trim(),
+        subject: `Banner Swap Request: ${swapForm.website.trim()}`,
+        message: `Website: ${swapForm.website.trim()}\nPlacement Offered: ${swapForm.placement}\n\nNotes:\n${swapForm.message.trim() || "Interested in 1:1 free banner swap."}`,
+      });
+      if (res.data?.success) {
+        setSwapStatus("success");
+        setSwapForm({
+          name: "",
+          email: "",
+          website: "",
+          placement: "Blog / Sidebar Banner",
+          message: "",
+        });
+      } else {
+        setSwapStatus("error");
+        setSwapError("Could not send request. Please use Gmail or Copy Email below.");
+      }
+    } catch (_) {
+      setSwapStatus("error");
+      setSwapError("Could not send request right now. Please use Gmail or Copy Email below.");
+    }
+  };
+
+  const gmailComposeUrl =
+    "https://mail.google.com/mail/?view=cm&fs=1&to=zonemeet84@gmail.com&su=" +
+    encodeURIComponent("Free Banner Swap / Cross-Promotion with ZoneMeet") +
+    "&body=" +
+    encodeURIComponent(
+      "Hi ZoneMeet Team,\n\nMy website URL: \nMonthly visitors (approx): \nPlacement offered: (Sidebar / Blog / Footer)\n\nLet's do a free 1:1 cross-promotion!"
+    );
 
   const shareText = encodeURIComponent(
     "Try ZoneMeet — instant HD random video & text chat in your browser (safe Omegle alternative)!"
@@ -217,7 +266,7 @@ export default function PromotePage() {
 
         {/* 3. FREE BANNER SWAP */}
         <section className="promote-card swap-card">
-          <div>
+          <div style={{ flex: "1 1 420px" }}>
             <span className="swap-tag">🤝 100% FREE EXCHANGE</span>
             <h2>3. Website-to-Website Banner Swap</h2>
             <p className="card-sub" style={{ marginBottom: 0 }}>
@@ -226,12 +275,99 @@ export default function PromotePage() {
               feature ZoneMeet on yours.
             </p>
           </div>
-          <a
-            href="mailto:zonemeet84@gmail.com?subject=Free%20Banner%20Swap%20%2F%20Cross-Promotion%20with%20ZoneMeet&body=Hi%20ZoneMeet%20Team%2C%0A%0AMy%20website%20URL%3A%20%0AMonthly%20visitors%20(approx)%3A%20%0APlacement%20offered%3A%20(Sidebar%20%2F%20Blog%20%2F%20Footer)%0A%0ALet's%20do%20a%20free%201%3A1%20cross-promotion!"
-            className="swap-btn"
-          >
-            ✉️ Request Banner Swap
-          </a>
+          <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center" }}>
+            <button
+              type="button"
+              onClick={() => {
+                setSwapOpen((prev) => !prev);
+                setSwapStatus("");
+                setSwapError("");
+              }}
+              className="swap-btn"
+            >
+              ✉️ Request Banner Swap
+            </button>
+            <a
+              href={gmailComposeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="share-btn"
+            >
+              Open in Gmail ↗
+            </a>
+            <button
+              type="button"
+              className="copy-btn"
+              onClick={() => handleCopy("swapEmail", "zonemeet84@gmail.com")}
+            >
+              {copiedId === "swapEmail" ? "✅ Email Copied!" : "📋 Copy Email"}
+            </button>
+          </div>
+
+          {swapOpen && (
+            <form className="swap-form" onSubmit={handleSwapSubmit}>
+              <div className="swap-form-grid">
+                <input
+                  type="text"
+                  required
+                  placeholder="Your Name"
+                  value={swapForm.name}
+                  onChange={(e) => setSwapForm({ ...swapForm, name: e.target.value })}
+                />
+                <input
+                  type="email"
+                  required
+                  placeholder="Your Email"
+                  value={swapForm.email}
+                  onChange={(e) => setSwapForm({ ...swapForm, email: e.target.value })}
+                />
+                <input
+                  type="url"
+                  required
+                  placeholder="Your Website URL (https://...)"
+                  value={swapForm.website}
+                  onChange={(e) => setSwapForm({ ...swapForm, website: e.target.value })}
+                />
+                <select
+                  value={swapForm.placement}
+                  onChange={(e) => setSwapForm({ ...swapForm, placement: e.target.value })}
+                >
+                  <option value="Blog / Sidebar Banner">Blog / Sidebar Banner</option>
+                  <option value="Article Mention / Link">Article Mention / Link</option>
+                  <option value="Footer Partner Badge">Footer Partner Badge</option>
+                  <option value="Community / Newsletter">Community / Newsletter</option>
+                </select>
+              </div>
+              <textarea
+                rows={3}
+                placeholder="Approx monthly visitors & any details (optional)"
+                value={swapForm.message}
+                onChange={(e) => setSwapForm({ ...swapForm, message: e.target.value })}
+              />
+              {swapStatus === "success" && (
+                <div className="swap-alert ok">
+                  ✅ Banner swap request sent! We will reply to your email shortly.
+                </div>
+              )}
+              {swapStatus === "error" && <div className="swap-alert err">{swapError}</div>}
+              <div style={{ display: "flex", gap: "10px", justifyContent: "flex-end" }}>
+                <button
+                  type="button"
+                  className="share-btn"
+                  onClick={() => setSwapOpen(false)}
+                >
+                  Close
+                </button>
+                <button
+                  type="submit"
+                  className="swap-btn"
+                  disabled={swapStatus === "sending"}
+                >
+                  {swapStatus === "sending" ? "Sending..." : "Send Swap Request →"}
+                </button>
+              </div>
+            </form>
+          )}
         </section>
 
         {/* 4. PRESS KIT & OUTREACH COPY */}
@@ -543,11 +679,58 @@ export default function PromotePage() {
           flex-shrink: 0;
           padding: 12px 20px;
           border-radius: 14px;
+          border: none;
+          cursor: pointer;
           background: linear-gradient(135deg, #6366f1, #a855f7);
           color: #fff;
           font-weight: 800;
           font-size: 0.9rem;
           text-decoration: none;
+        }
+        .swap-btn:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+        }
+        .swap-form {
+          width: 100%;
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+          padding-top: 16px;
+          border-top: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .swap-form-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+          gap: 10px;
+        }
+        .swap-form input,
+        .swap-form select,
+        .swap-form textarea {
+          width: 100%;
+          padding: 10px 12px;
+          border-radius: 10px;
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          background: rgba(2, 6, 23, 0.7);
+          color: #f8fafc;
+          font-size: 0.88rem;
+          font-family: inherit;
+        }
+        .swap-alert {
+          padding: 10px 12px;
+          border-radius: 10px;
+          font-size: 0.86rem;
+          font-weight: 600;
+        }
+        .swap-alert.ok {
+          background: rgba(16, 185, 129, 0.16);
+          border: 1px solid rgba(16, 185, 129, 0.4);
+          color: #6ee7b7;
+        }
+        .swap-alert.err {
+          background: rgba(239, 68, 68, 0.16);
+          border: 1px solid rgba(239, 68, 68, 0.4);
+          color: #fca5a5;
         }
         .dir-grid {
           display: grid;
